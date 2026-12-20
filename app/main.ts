@@ -1,11 +1,13 @@
 import path from 'node:path';
-import { app, BrowserWindow, Menu, Tray, screen } from 'electron';
+import { app, BrowserWindow, ipcMain, Menu, Tray, screen } from 'electron';
+import { findSessions, macProcesses, SESSIONS_DIR, watchSessions } from './sessions';
 
 // Set by dev.ts. A packaged app always loads the built files.
 const devUrl = app.isPackaged ? undefined : process.env.VITE_DEV_SERVER_URL;
 
 const WINDOW_WIDTH = 360;
 const WINDOW_HEIGHT = 420;
+const SCAN_INTERVAL_MS = 2000;
 
 // Kept at module level so the menu bar icon is not garbage collected.
 let tray: Tray;
@@ -20,6 +22,7 @@ function createWindow() {
     resizable: false,
     fullscreenable: false,
     webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       sandbox: true,
       nodeIntegration: false,
@@ -67,6 +70,17 @@ function createTray() {
   tray.on('right-click', () => tray.popUpContextMenu(menu));
 }
 
+// Keeps the session list up to date and passes changes to the window.
+function startSessionList() {
+  const watcher = watchSessions(
+    () => findSessions(SESSIONS_DIR, macProcesses),
+    (sessions) => window.webContents.send('sessions:changed', sessions),
+    SCAN_INTERVAL_MS,
+  );
+  ipcMain.handle('sessions:get', () => watcher.current());
+  app.on('will-quit', () => watcher.stop());
+}
+
 if (app.requestSingleInstanceLock()) {
   app.on('second-instance', () => showWindow());
 
@@ -75,6 +89,7 @@ if (app.requestSingleInstanceLock()) {
     app.dock?.hide();
     createTray();
     createWindow();
+    startSessionList();
   });
 } else {
   app.quit();

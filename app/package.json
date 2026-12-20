@@ -12,7 +12,8 @@
     "dev": "tsc && node dist/main/dev.js",
     "typecheck": "tsc --noEmit && tsc -p ui",
     "build": "tsc && tsc -p ui && vite build",
-    "start": "npm run build && electron ."
+    "start": "npm run build && electron .",
+    "test": "tsc && node --test dist/main/*.test.js"
   },
   "dependencies": {
     "react": "^19.3.1",
