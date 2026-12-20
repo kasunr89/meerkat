@@ -1,4 +1,4 @@
-import type { RadarApi } from '../types';
+import type { RadarApi } from '../shared/types';
 
 declare global {
   interface Window {

@@ -15,12 +15,12 @@ const contentSecurityPolicy = {
 };
 
 export default defineConfig({
-  root: 'ui',
+  root: 'src/ui',
   // Relative paths, so the built page loads from disk.
   base: './',
   plugins: [react(), contentSecurityPolicy],
   build: {
-    outDir: '../dist/ui',
+    outDir: '../../dist/ui',
     emptyOutDir: true,
   },
 });

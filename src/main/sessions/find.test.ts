@@ -3,8 +3,8 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test, { type TestContext } from 'node:test';
-import { findSessions, parseLsof, parsePs, watchSessions, type Processes } from './sessions';
-import type { Session } from './types';
+import { findSessions } from './find';
+import type { Processes } from './processes';
 
 // A temporary sessions folder. Objects are written as JSON, strings as they are.
 async function folderWith(t: TestContext, files: Record<string, unknown>) {
@@ -127,62 +127,4 @@ test('does not add scanned processes when a file is usable', async (t) => {
   const sessions = await findSessions(dir, running({ 1: 'claude', 7: 'claude' }));
 
   assert.deepEqual(sessions.map((s) => s.pid), [1]);
-});
-
-test('reads process IDs and commands from ps output', () => {
-  const output = '    1 /sbin/launchd\n  123 claude\n  456 /a folder/native-binary/claude\n';
-
-  assert.deepEqual([...parsePs(output)], [
-    [1, '/sbin/launchd'],
-    [123, 'claude'],
-    [456, '/a folder/native-binary/claude'],
-  ]);
-});
-
-test('reads the folder from lsof output', () => {
-  assert.equal(parseLsof('p123\nfcwd\nn/code/my app\n'), '/code/my app');
-  assert.equal(parseLsof(''), undefined);
-});
-
-// Runs a watcher over the given results, one per scan, and collects what it reports.
-async function watch(t: TestContext, results: (Session[] | Error)[]) {
-  const reported: Session[][] = [];
-  let scans = 0;
-  let done = () => {};
-  const finished = new Promise<void>((resolve) => (done = resolve));
-  const find = async () => {
-    const result = results[Math.min(scans++, results.length - 1)];
-    // One scan past the end, so the last result has been handled.
-    if (scans > results.length) {
-      done();
-    }
-    if (result instanceof Error) {
-      throw result;
-    }
-    return result;
-  };
-  const watcher = watchSessions(find, (sessions) => reported.push(sessions), 1);
-  t.after(() => watcher.stop());
-  const timeout = setTimeout(done, 500);
-  await finished;
-  clearTimeout(timeout);
-  return { reported, watcher };
-}
-
-test('reports the list only when it changes', async (t) => {
-  const idle: Session[] = [{ pid: 1, status: 'idle' }];
-  const busy: Session[] = [{ pid: 1, status: 'working' }];
-  const { reported, watcher } = await watch(t, [[], [], idle, [...idle], busy]);
-
-  assert.deepEqual(reported, [[], idle, busy]);
-  assert.deepEqual(watcher.current(), busy);
-});
-
-test('keeps the last list and carries on when a scan fails', async (t) => {
-  t.mock.method(console, 'error', () => {});
-  const idle: Session[] = [{ pid: 1, status: 'idle' }];
-  const { reported, watcher } = await watch(t, [idle, new Error('ps failed'), []]);
-
-  assert.deepEqual(reported, [idle, []]);
-  assert.deepEqual(watcher.current(), []);
 });

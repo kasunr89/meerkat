@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { age, projectName } from './ui/format';
+import { age, projectName } from './format';
 
 test('names a project after its folder', () => {
   assert.equal(projectName('/code/my-app'), 'my-app');

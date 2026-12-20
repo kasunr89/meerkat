@@ -4,8 +4,8 @@ import path from 'node:path';
 
 // Outside Electron, this package only gives the path to the Electron program.
 const electronPath = require('electron') as unknown as string;
-// This file runs from dist/main/.
-const appDir = path.join(__dirname, '..', '..');
+// This file runs from dist/node/scripts/.
+const appDir = path.join(__dirname, '..', '..', '..');
 
 async function main() {
   const { createServer } = await import('vite');

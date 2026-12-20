@@ -1,0 +1,14 @@
+{
+  // Everything that runs in Node. src/ui/ has its own config because it runs in the browser.
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "nodenext",
+    "lib": ["es2023"],
+    "types": ["node"],
+    "rootDir": ".",
+    "outDir": "dist/node",
+    "strict": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/main", "src/preload", "src/shared", "scripts", "src/ui/**/*.test.ts"]
+}
