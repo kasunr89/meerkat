@@ -72,3 +72,8 @@ li {
 .name {
   grid-column: 2 / -1;
 }
+
+.tagline {
+  margin: -6px 0 12px;
+  opacity: 0.6;
+}

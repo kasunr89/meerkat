@@ -1,9 +1,9 @@
 {
-  "name": "session-radar",
-  "productName": "Session Radar",
+  "name": "meerkat",
+  "productName": "Meerkat",
   "version": "0.1.0",
   "private": true,
-  "description": "Menu bar app that shows the status of running Claude Code sessions",
+  "description": "Keeps watch over your Claude Code sessions.",
   "main": "dist/node/src/main/main.js",
   "engines": {
     "node": ">=22.12.0"

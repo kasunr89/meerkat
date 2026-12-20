@@ -6,8 +6,8 @@ export function useSessions() {
 
   useEffect(() => {
     // Listen first, so a change during the first request is not missed.
-    const stopListening = window.radar?.onSessions(setSessions);
-    window.radar?.getSessions().then((current) => {
+    const stopListening = window.meerkat?.onSessions(setSessions);
+    window.meerkat?.getSessions().then((current) => {
       if (current) {
         setSessions(current);
       }

@@ -8,7 +8,7 @@ import type { Processes } from './processes';
 
 // A temporary sessions folder. Objects are written as JSON, strings as they are.
 async function folderWith(t: TestContext, files: Record<string, unknown>) {
-  const dir = await mkdtemp(path.join(tmpdir(), 'radar-'));
+  const dir = await mkdtemp(path.join(tmpdir(), 'meerkat-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   for (const [file, content] of Object.entries(files)) {
     const text = typeof content === 'string' ? content : JSON.stringify(content);

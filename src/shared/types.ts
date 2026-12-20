@@ -10,8 +10,8 @@ export interface Session {
   statusUpdatedAt?: number;
 }
 
-// What the preload offers the window as `window.radar`.
-export interface RadarApi {
+// What the preload offers the window as `window.meerkat`.
+export interface MeerkatApi {
   // Undefined until the first scan has finished.
   getSessions(): Promise<Session[] | undefined>;
   onSessions(listener: (sessions: Session[]) => void): () => void;

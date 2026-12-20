@@ -6,7 +6,7 @@ export function SessionList() {
   const sessions = useSessions();
   const now = useNow();
 
-  if (!window.radar) {
+  if (!window.meerkat) {
     return <p className="note">Open this from the menu bar app to see sessions.</p>;
   }
   if (!sessions) {
