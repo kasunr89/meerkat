@@ -15,6 +15,7 @@ const SCAN_INTERVAL_MS = 2000;
 const SOCKET_PATH = path.join(homedir(), '.meerkat', 'meerkat.sock');
 
 export function startSessionList(window: BrowserWindow, tray: Tray) {
+	let connected = false;
 	const tracker = createTracker({
 		now: Date.now,
 		onChange: () => {
@@ -26,7 +27,7 @@ export function startSessionList(window: BrowserWindow, tray: Tray) {
 		() => findSessions(SESSIONS_DIR, macProcesses, tracker),
 		(sessions) => {
 			window.webContents.send('sessions:changed', sessions);
-			tray.setTitle(trayTitle(sessions));
+			tray.setTitle(trayTitle(sessions, connected));
 		},
 		SCAN_INTERVAL_MS,
 	);
@@ -46,9 +47,16 @@ export function startSessionList(window: BrowserWindow, tray: Tray) {
 		watcher.stop();
 		void server.then((s) => s.close()).catch(() => {});
 	});
+
+	return {
+		setConnected(value: boolean) {
+			connected = value;
+			tray.setTitle(trayTitle(watcher.current() ?? [], connected));
+		},
+	};
 }
 
-export function handleConnection() {
+export function handleConnection(onConnected: (connected: boolean) => void) {
 	const pluginDir = path.join(app.getPath('userData'), 'plugin');
 	const claude = findClaude(homedir(), process.env.PATH ?? '');
 	const connector = createConnector(path.join(app.getAppPath(), 'plugin'), pluginDir, async (args) => {
@@ -73,8 +81,12 @@ export function handleConnection() {
 
 		const connected = await connector.isConnected().catch(() => false);
 
+		onConnected(connected);
+
 		return { connected, error };
 	}
+
+	void report();
 
 	ipcMain.handle('connection:get', () => report());
 	ipcMain.handle('connection:connect', () => report(connector.connect));

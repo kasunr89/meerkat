@@ -1,9 +1,9 @@
 import type { Session } from '../shared/types';
 
-export function trayTitle(sessions: Session[]): string {
+export function trayTitle(sessions: Session[], connected: boolean): string {
 	const count = sessions.filter((session) => session.status === 'needs-you').length;
 
-	if (count === 0) {
+	if (!connected || count === 0) {
 		return '';
 	}
 

@@ -13,8 +13,9 @@ if (app.requestSingleInstanceLock()) {
 		app.dock?.hide();
 		tray = createTray(() => toggleWindow(window, tray));
 		window = createWindow();
-		handleConnection();
-		startSessionList(window, tray);
+		const sessionList = startSessionList(window, tray);
+
+		handleConnection(sessionList.setConnected);
 	});
 } else {
 	app.quit();

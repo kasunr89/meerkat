@@ -1,5 +1,7 @@
 import type { Session, Status } from '../../shared/types';
+import { avatarColour } from '../avatar';
 import { age, projectName } from '../format';
+import { Avatar } from './Avatar';
 
 const LABELS: Record<Status, string> = {
 	'needs-you': 'needs you',
@@ -10,15 +12,22 @@ const LABELS: Record<Status, string> = {
 };
 
 export function SessionRow({ session, now }: { session: Session; now: number }) {
+	const colour = avatarColour(session.sessionId ?? session.pid);
+
 	return (
 		<li className={session.status}>
-			<span className="dot" />
-			<span className="project" title={session.cwd}>
-				{projectName(session.cwd)}
-			</span>
-			<span className="status">{LABELS[session.status]}</span>
-			<span className="age">{age(session.statusUpdatedAt, now)}</span>
-			{session.name && <span className="name">{session.name}</span>}
+			<Avatar status={session.status} colour={colour} />
+			<div className="text">
+				<span className="project" title={session.cwd}>
+					{projectName(session.cwd)}
+				</span>
+				{session.name && <span className="name">{session.name}</span>}
+				<span className="state">
+					{LABELS[session.status]}
+					{session.statusUpdatedAt !== undefined && ` · ${age(session.statusUpdatedAt, now)}`}
+				</span>
+				{session.status === 'working' && <span className="bar" />}
+			</div>
 		</li>
 	);
 }

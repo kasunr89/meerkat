@@ -4,13 +4,14 @@ import { app, BrowserWindow, screen, type Tray } from 'electron';
 const devUrl = app.isPackaged ? undefined : process.env.VITE_DEV_SERVER_URL;
 
 const WINDOW_WIDTH = 360;
-const WINDOW_HEIGHT = 420;
+const WINDOW_HEIGHT = 480;
 
 export function createWindow(): BrowserWindow {
 	const window = new BrowserWindow({
 		width: WINDOW_WIDTH,
 		height: WINDOW_HEIGHT,
 		show: false,
+		backgroundColor: '#1c1c1e',
 		frame: false,
 		resizable: false,
 		fullscreenable: false,

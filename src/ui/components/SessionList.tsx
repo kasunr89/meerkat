@@ -1,14 +1,9 @@
+import type { Session } from '../../shared/types';
 import { useNow } from '../hooks/useNow';
-import { useSessions } from '../hooks/useSessions';
 import { SessionRow } from './SessionRow';
 
-export function SessionList() {
-	const sessions = useSessions();
+export function SessionList({ sessions }: { sessions: Session[] | undefined }) {
 	const now = useNow();
-
-	if (!window.meerkat) {
-		return <p className="note">Open this from the menu bar app to see sessions.</p>;
-	}
 
 	if (!sessions) {
 		return <p className="note">Looking for sessions…</p>;
