@@ -8,16 +8,16 @@ let tray: Tray;
 let window: BrowserWindow;
 
 if (app.requestSingleInstanceLock()) {
-  app.on('second-instance', () => showWindow(window, tray));
+	app.on('second-instance', () => showWindow(window, tray));
 
-  app.whenReady().then(() => {
-    // Menu bar app: no Dock icon.
-    app.dock?.hide();
-    tray = createTray(() => toggleWindow(window, tray));
-    window = createWindow();
-    handleConnection();
-    startSessionList(window, tray);
-  });
+	app.whenReady().then(() => {
+		// Menu bar app: no Dock icon.
+		app.dock?.hide();
+		tray = createTray(() => toggleWindow(window, tray));
+		window = createWindow();
+		handleConnection();
+		startSessionList(window, tray);
+	});
 } else {
-  app.quit();
+	app.quit();
 }
