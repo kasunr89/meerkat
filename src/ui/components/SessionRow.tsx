@@ -2,6 +2,8 @@ import type { Session, Status } from '../../shared/types';
 import { age, projectName } from '../format';
 
 const LABELS: Record<Status, string> = {
+  'needs-you': 'needs you',
+  finished: 'finished',
   working: 'working',
   idle: 'idle',
   running: 'running',

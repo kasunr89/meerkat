@@ -1,9 +1,10 @@
 import type { Session, Status } from '../../shared/types';
 import { readSessionFiles } from './files';
+import type { HookState } from './hooks';
 import { isClaude, type Processes } from './processes';
 
 // The order sessions are listed in.
-const ORDER: Status[] = ['working', 'idle', 'running'];
+const ORDER: Status[] = ['needs-you', 'finished', 'working', 'idle', 'running'];
 
 function byStatusThenNewest(a: Session, b: Session): number {
   return (
@@ -23,11 +24,16 @@ async function scanProcesses(commands: Map<number, string>, processes: Processes
   );
 }
 
-export async function findSessions(dir: string, processes: Processes): Promise<Session[]> {
+export async function findSessions(
+  dir: string,
+  processes: Processes,
+  hooks?: HookState,
+): Promise<Session[]> {
   const commands = await processes.list();
   const sessions = (await readSessionFiles(dir)).filter((s) => isClaude(commands.get(s.pid)));
   if (sessions.length === 0) {
     return scanProcesses(commands, processes);
   }
-  return sessions.sort(byStatusThenNewest);
+  const listed = sessions.filter((s) => !s.oneShot);
+  return (hooks?.apply(listed) ?? listed).sort(byStatusThenNewest);
 }

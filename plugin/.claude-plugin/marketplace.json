@@ -1,0 +1,12 @@
+{
+  "name": "meerkat",
+  "description": "The plugin that ships with the Meerkat menu bar app.",
+  "owner": { "name": "Meerkat" },
+  "plugins": [
+    {
+      "name": "meerkat",
+      "source": "./",
+      "description": "Tells the Meerkat menu bar app what your Claude Code sessions are doing."
+    }
+  ]
+}

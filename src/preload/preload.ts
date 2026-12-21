@@ -10,6 +10,9 @@ const meerkat: MeerkatApi = {
     ipcRenderer.on('sessions:changed', receive);
     return () => ipcRenderer.off('sessions:changed', receive);
   },
+  getConnection: () => ipcRenderer.invoke('connection:get'),
+  connect: () => ipcRenderer.invoke('connection:connect'),
+  disconnect: () => ipcRenderer.invoke('connection:disconnect'),
 };
 
 contextBridge.exposeInMainWorld('meerkat', meerkat);

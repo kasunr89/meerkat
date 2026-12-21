@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { findSessions } from './find';
+import { createHookState } from './hooks';
 import type { Processes } from './processes';
 
 // A temporary sessions folder. Objects are written as JSON, strings as they are.
@@ -127,4 +128,32 @@ test('does not add scanned processes when a file is usable', async (t) => {
   const sessions = await findSessions(dir, running({ 1: 'claude', 7: 'claude' }));
 
   assert.deepEqual(sessions.map((s) => s.pid), [1]);
+});
+
+test('lists needs you and finished first, using what the hooks said', async (t) => {
+  const dir = await folderWith(t, {
+    '1.json': { pid: 1, sessionId: 'a', status: 'busy' },
+    '2.json': { pid: 2, sessionId: 'b', status: 'idle' },
+    '3.json': { pid: 3, sessionId: 'c', status: 'idle' },
+  });
+  const hooks = createHookState();
+  hooks.record({ session_id: 'b', hook_event_name: 'Stop' }, 100);
+  hooks.record({ session_id: 'c', hook_event_name: 'PermissionRequest' }, 100);
+  const sessions = await findSessions(dir, running({ 1: 'claude', 2: 'claude', 3: 'claude' }), hooks);
+
+  assert.deepEqual(sessions.map((s) => s.pid), [3, 2, 1]);
+});
+
+test('an ended session does not bring back the process scan', async (t) => {
+  const dir = await folderWith(t, { '1.json': { pid: 1, sessionId: 'a' } });
+  const hooks = createHookState();
+  hooks.record({ session_id: 'a', hook_event_name: 'SessionEnd' }, 100);
+
+  assert.deepEqual(await findSessions(dir, running({ 1: 'claude' }), hooks), []);
+});
+
+test('leaves out one-shot claude -p runs, without scanning for them instead', async (t) => {
+  const dir = await folderWith(t, { '1.json': { pid: 1, entrypoint: 'sdk-cli' } });
+
+  assert.deepEqual(await findSessions(dir, running({ 1: 'claude' })), []);
 });

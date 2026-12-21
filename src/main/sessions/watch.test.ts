@@ -45,3 +45,40 @@ test('keeps the last list and carries on when a scan fails', async (t) => {
   assert.deepEqual(reported, [idle, []]);
   assert.deepEqual(watcher.current(), []);
 });
+
+test('refresh scans at once instead of waiting', async (t) => {
+  let status: Session['status'] = 'idle';
+  let report = (_sessions: Session[]) => {};
+  const next = () => new Promise<Session[]>((resolve) => (report = resolve));
+  const first = next();
+  const watcher = watchSessions(async () => [{ pid: 1, status }], (s) => report(s), 60_000);
+  t.after(() => watcher.stop());
+  await first;
+
+  status = 'working';
+  const second = next();
+  watcher.refresh();
+
+  assert.deepEqual(await second, [{ pid: 1, status: 'working' }]);
+});
+
+test('a refresh during a scan scans once more afterwards', async (t) => {
+  const releases: Array<() => void> = [];
+  let scans = 0;
+  const watcher = watchSessions(
+    () => {
+      scans++;
+      return new Promise<Session[]>((resolve) => releases.push(() => resolve([])));
+    },
+    () => {},
+    60_000,
+  );
+  t.after(() => watcher.stop());
+
+  watcher.refresh();
+  watcher.refresh();
+  assert.equal(scans, 1);
+  releases[0]();
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(scans, 2);
+});
