@@ -110,3 +110,33 @@ li {
   color: #ff453a;
   user-select: text;
 }
+
+.request {
+  margin-bottom: 12px;
+  padding: 10px;
+  border: 1px solid #ff9f0a;
+  border-radius: 8px;
+}
+
+.request h2 {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.request dt {
+  opacity: 0.6;
+}
+
+.request dd {
+  margin: 0 0 6px;
+  font: 12px ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.request .buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

@@ -10,6 +10,18 @@ export interface Session {
   statusUpdatedAt?: number;
 }
 
+export type Decision = 'allow' | 'deny';
+
+// A permission request that is waiting for an answer.
+export interface ApprovalRequest {
+  id: string;
+  sessionId: string;
+  cwd?: string;
+  toolName: string;
+  input: Record<string, unknown>;
+  createdAt: number;
+}
+
 // Whether our plugin is installed in Claude Code, and why the last change failed.
 export interface Connection {
   connected: boolean;
@@ -21,6 +33,9 @@ export interface MeerkatApi {
   // Undefined until the first scan has finished.
   getSessions(): Promise<Session[] | undefined>;
   onSessions(listener: (sessions: Session[]) => void): () => void;
+  getRequests(): Promise<ApprovalRequest[]>;
+  onRequests(listener: (requests: ApprovalRequest[]) => void): () => void;
+  answer(id: string, decision: Decision): Promise<void>;
   getConnection(): Promise<Connection>;
   connect(): Promise<Connection>;
   disconnect(): Promise<Connection>;

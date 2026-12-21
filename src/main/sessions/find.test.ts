@@ -64,6 +64,12 @@ test('shows idle, and shows missing or unknown status as running', async (t) => 
   );
 });
 
+test('shows waiting as needs you', async (t) => {
+  const dir = await folderWith(t, { '1.json': { pid: 1, status: 'waiting', waitingFor: 'permission prompt' } });
+
+  assert.deepEqual(await findSessions(dir, running({ 1: 'claude' })), [{ pid: 1, status: 'needs-you' }]);
+});
+
 test('leaves out fields that have the wrong type', async (t) => {
   const dir = await folderWith(t, { '1.json': { pid: 1, name: 5, cwd: null, statusUpdatedAt: 'now' } });
 

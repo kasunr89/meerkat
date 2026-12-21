@@ -48,10 +48,15 @@ test('the newer of the file and the event wins', () => {
   assert.equal(statusAfter(session('running', 150), ['Stop']), 'finished');
 });
 
-test('idle does not replace finished, and needs you stays', () => {
+test('idle does not replace finished', () => {
   assert.equal(statusAfter(session('idle', 150), ['Stop']), 'finished');
-  assert.equal(statusAfter(session('idle', 150), ['PermissionRequest']), 'needs-you');
-  assert.equal(statusAfter(session('working', 150), ['PermissionRequest']), 'needs-you');
+});
+
+test('needs you gives way once the file shows something newer', () => {
+  assert.equal(statusAfter(session('idle', 150), ['PermissionRequest']), 'idle');
+  assert.equal(statusAfter(session('working', 150), ['PermissionRequest']), 'working');
+  assert.equal(statusAfter(session('working', 50), ['PermissionRequest']), 'needs-you');
+  assert.equal(statusAfter(session('running', 150), ['PermissionRequest']), 'needs-you');
 });
 
 test('an ended session is removed until something newer is heard of it', () => {

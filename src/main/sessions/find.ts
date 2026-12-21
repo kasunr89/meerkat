@@ -27,7 +27,7 @@ async function scanProcesses(commands: Map<number, string>, processes: Processes
 export async function findSessions(
   dir: string,
   processes: Processes,
-  hooks?: HookState,
+  hooks?: Pick<HookState, 'apply'>,
 ): Promise<Session[]> {
   const commands = await processes.list();
   const sessions = (await readSessionFiles(dir)).filter((s) => isClaude(commands.get(s.pid)));

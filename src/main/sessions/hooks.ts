@@ -7,6 +7,8 @@ export interface HookEvent {
   hook_event_name: string;
   tool_name?: string;
   notification_type?: string;
+  // A fingerprint of the tool input. The input itself is not kept.
+  input_key?: string;
 }
 
 type HookStatus = Status | 'ended';
@@ -40,6 +42,10 @@ function statusOf(event: HookEvent): HookStatus | undefined {
 export interface HookState {
   record(event: HookEvent, at: number): void;
   apply(sessions: Session[]): Session[];
+  // The user answered a request, so the session carries on.
+  resume(sessionId: string, at: number): void;
+  // What was heard no longer holds, so the file decides.
+  forget(sessionId: string): void;
 }
 
 export function createHookState(): HookState {
@@ -52,7 +58,7 @@ export function createHookState(): HookState {
       return session;
     }
     const fileIsNewer = session.status !== 'running' && (session.statusUpdatedAt ?? 0) > hook.at;
-    const hookHolds = hook.status === 'needs-you' || (hook.status === 'finished' && session.status === 'idle');
+    const hookHolds = hook.status === 'finished' && session.status === 'idle';
     if (fileIsNewer && !hookHolds) {
       return session;
     }
@@ -68,6 +74,12 @@ export function createHookState(): HookState {
       if (status) {
         latest.set(event.session_id, { status, at });
       }
+    },
+    resume: (sessionId, at) => {
+      latest.set(sessionId, { status: 'working', at });
+    },
+    forget: (sessionId) => {
+      latest.delete(sessionId);
     },
     apply: (sessions) => sessions.map(merge).filter((session) => session !== undefined),
   };

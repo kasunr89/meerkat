@@ -2,24 +2,30 @@
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { app, ipcMain, type BrowserWindow, type Tray } from 'electron';
-import type { Connection } from '../shared/types';
+import type { Connection, Decision } from '../shared/types';
 import { createConnector, findClaude, runProgram } from './connect';
 import { startServer } from './server';
 import { SESSIONS_DIR } from './sessions/files';
 import { findSessions } from './sessions/find';
-import { createHookState } from './sessions/hooks';
 import { macProcesses } from './sessions/processes';
 import { watchSessions } from './sessions/watch';
 import { trayTitle } from './title';
+import { createTracker } from './tracker';
 
 const SCAN_INTERVAL_MS = 2000;
 const SOCKET_PATH = path.join(homedir(), '.meerkat', 'meerkat.sock');
 
 // Keeps the session list up to date and passes changes to the window and menu bar.
 export function startSessionList(window: BrowserWindow, tray: Tray) {
-  const hooks = createHookState();
+  const tracker = createTracker({
+    now: Date.now,
+    onChange: () => {
+      window.webContents.send('requests:changed', tracker.requests());
+      watcher.refresh();
+    },
+  });
   const watcher = watchSessions(
-    () => findSessions(SESSIONS_DIR, macProcesses, hooks),
+    () => findSessions(SESSIONS_DIR, macProcesses, tracker),
     (sessions) => {
       window.webContents.send('sessions:changed', sessions);
       tray.setTitle(trayTitle(sessions));
@@ -27,11 +33,13 @@ export function startSessionList(window: BrowserWindow, tray: Tray) {
     SCAN_INTERVAL_MS,
   );
   ipcMain.handle('sessions:get', () => watcher.current());
-
-  const server = startServer(SOCKET_PATH, (event) => {
-    hooks.record(event, Date.now());
-    watcher.refresh();
+  ipcMain.handle('requests:get', () => tracker.requests());
+  // The tracker accepts nothing but 'allow' or 'deny' for a request that is still waiting.
+  ipcMain.handle('requests:answer', (_event, id: unknown, decision: unknown) => {
+    tracker.answer(String(id), decision as Decision);
   });
+
+  const server = startServer(SOCKET_PATH, tracker);
   // Without the socket the list still works, from the session files alone.
   server.catch((error) => console.error('Could not listen for hooks:', error));
 

@@ -18,11 +18,11 @@ async function tempSocket(t: TestContext) {
   return path.join(dir, 'm.sock');
 }
 
-function runHook(socket: string, input = JSON.stringify(EVENT)) {
+function runHook(socket: string, input = JSON.stringify(EVENT), args: string[] = []) {
   return new Promise<{ code: number | null; output: string; ms: number }>((resolve, reject) => {
     const started = Date.now();
     const env = { ...process.env, MEERKAT_SOCKET: socket };
-    const child = spawn('/bin/sh', [path.join(plugin, 'hooks', 'hook.sh')], { env });
+    const child = spawn('/bin/sh', [path.join(plugin, 'hooks', 'hook.sh'), ...args], { env });
     let output = '';
     child.stdout.on('data', (chunk) => (output += chunk));
     child.stderr.on('data', (chunk) => (output += chunk));
@@ -35,7 +35,7 @@ function runHook(socket: string, input = JSON.stringify(EVENT)) {
 test('the hook passes the event to the app and prints nothing', async (t) => {
   const socket = await tempSocket(t);
   const events: HookEvent[] = [];
-  const server = await startServer(socket, (event) => events.push(event));
+  const server = await startServer(socket, { event: (e) => events.push(e), permission: () => undefined, drop: () => {} });
   t.after(() => server.close());
   const result = await runHook(socket);
 
@@ -73,8 +73,71 @@ test('every hook runs the script, and SessionEnd waits less', async () => {
   ];
 
   assert.deepEqual(Object.keys(hooks).sort(), [...events].sort());
+  const args: Record<string, string> = { SessionEnd: ' 1', PermissionRequest: ' permission' };
   for (const event of events) {
-    const seconds = event === 'SessionEnd' ? ' 1' : '';
-    assert.equal(hooks[event][0].hooks[0].command, `/bin/sh "\${CLAUDE_PLUGIN_ROOT}/hooks/hook.sh"${seconds}`);
+    assert.equal(hooks[event][0].hooks[0].command, `/bin/sh "\${CLAUDE_PLUGIN_ROOT}/hooks/hook.sh"${args[event] ?? ''}`);
   }
+  // Longer than the app's 5 minutes and curl's 310 seconds, so those give up first.
+  assert.equal(hooks.PermissionRequest[0].hooks[0].timeout, 320);
+});
+
+const ASK = JSON.stringify({ session_id: 'a', hook_event_name: 'PermissionRequest', tool_name: 'Bash', tool_input: {} });
+
+test('the permission hook waits for the app and prints its decision', async (t) => {
+  const socket = await tempSocket(t);
+  const server = await startServer(socket, {
+    event: () => {},
+    permission: (_ask, reply) => {
+      setTimeout(() => reply('allow'), 2500);
+      return '1';
+    },
+    drop: () => {},
+  });
+  t.after(() => server.close());
+  const result = await runHook(socket, ASK, ['permission']);
+
+  assert.equal(result.code, 0);
+  assert.equal(JSON.parse(result.output).hookSpecificOutput.decision.behavior, 'allow');
+});
+
+test('the permission hook decides nothing when the app is closed or quits', async (t) => {
+  const socket = await tempSocket(t);
+  const closed = await runHook(socket, ASK, ['permission']);
+  const server = await startServer(socket, {
+    event: () => {},
+    permission: () => {
+      setTimeout(() => void server.close(), 100);
+      return '1';
+    },
+    drop: () => {},
+  });
+  const quit = await runHook(socket, ASK, ['permission']);
+
+  assert.deepEqual([closed.code, closed.output], [0, '']);
+  assert.deepEqual([quit.code, quit.output], [0, '']);
+});
+
+test('stopping the permission hook drops the request', async (t) => {
+  const socket = await tempSocket(t);
+  let asked = () => {};
+  let dropped = () => {};
+  const wasAsked = new Promise<void>((resolve) => (asked = resolve));
+  const wasDropped = new Promise<void>((resolve) => (dropped = resolve));
+  const server = await startServer(socket, {
+    event: () => {},
+    permission: () => {
+      asked();
+      return '1';
+    },
+    drop: () => dropped(),
+  });
+  t.after(() => server.close());
+  const env = { ...process.env, MEERKAT_SOCKET: socket };
+  const child = spawn('/bin/sh', [path.join(plugin, 'hooks', 'hook.sh'), 'permission'], { env });
+  child.stdin.end(ASK);
+  await wasAsked;
+  // Only the shell is signalled, so it has to stop curl itself.
+  child.kill('SIGTERM');
+
+  await wasDropped;
 });

@@ -10,6 +10,9 @@ export const SESSIONS_DIR = path.join(homedir(), '.claude', 'sessions');
 export type SessionFile = Session & { oneShot?: boolean };
 
 function toStatus(value: unknown): Status {
+  if (value === 'waiting') {
+    return 'needs-you';
+  }
   if (value === 'busy') {
     return 'working';
   }

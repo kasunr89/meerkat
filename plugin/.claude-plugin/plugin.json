@@ -1,6 +1,6 @@
 {
   "name": "meerkat",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Tells the Meerkat menu bar app what your Claude Code sessions are doing.",
   "author": { "name": "Meerkat" }
 }

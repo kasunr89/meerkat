@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { age, projectName } from './format';
+import { age, projectName, inputFields } from './format';
 
 test('names a project after its folder', () => {
   assert.equal(projectName('/code/my-app'), 'my-app');
@@ -19,4 +19,16 @@ test('shows an age in the largest whole unit', () => {
 test('shows no age without a time, and never a negative one', () => {
   assert.equal(age(undefined, 5000), '');
   assert.equal(age(9000, 5000), '0s');
+});
+
+test('shows every field of a tool input in full', () => {
+  assert.deepEqual(inputFields({ command: 'a\nb', timeout: 5, list: ['x'] }), [
+    ['command', 'a\nb'],
+    ['timeout', '5'],
+    ['list', '[\n  "x"\n]'],
+  ]);
+});
+
+test('makes characters that could hide part of a command visible', () => {
+  assert.deepEqual(inputFields({ command: 'ls\r\u202Egnp\u200B' }), [['command', 'ls\\u000d\\u202egnp\\u200b']]);
 });
