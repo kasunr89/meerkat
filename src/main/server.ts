@@ -7,7 +7,6 @@ import type { Reply } from './approvals';
 import type { HookEvent } from './sessions/hooks';
 import type { PermissionAsk } from './tracker';
 
-// PostToolUse carries the tool's whole result, and rejecting one would leave the status wrong.
 const MAX_BODY_BYTES = 16 * 1024 * 1024;
 
 const text = { type: 'string', maxLength: 200 };
@@ -49,19 +48,16 @@ export async function startServer(
 	handlers: Handlers,
 ): Promise<FastifyInstance> {
 	await mkdir(path.dirname(socketPath), { recursive: true });
-	// Before listening, so the socket is never reachable before its own mode is set.
 	await chmod(path.dirname(socketPath), 0o700);
 
 	if (await isAnswered(socketPath)) {
 		throw new Error(`Another program is already listening on ${socketPath}`);
 	}
 
-	// A crash leaves the file behind.
 	await rm(socketPath, { force: true });
 	const server = fastify({ bodyLimit: MAX_BODY_BYTES, forceCloseConnections: true });
 
 	server.post('/event', { schema: { body: eventSchema } }, (request, reply) => {
-		// Prompts and tool results are dropped here.
 		const { session_id, hook_event_name, tool_name, notification_type, tool_input } = request.body as HookEvent & {
 			tool_input?: unknown;
 		};

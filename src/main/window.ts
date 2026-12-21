@@ -1,7 +1,6 @@
 import path from 'node:path';
 import { app, BrowserWindow, screen, type Tray } from 'electron';
 
-// Set by scripts/dev.ts. A packaged app always loads the built files.
 const devUrl = app.isPackaged ? undefined : process.env.VITE_DEV_SERVER_URL;
 
 const WINDOW_WIDTH = 360;
@@ -23,7 +22,6 @@ export function createWindow(): BrowserWindow {
 		},
 	});
 
-	// The window only ever shows our own page.
 	window.webContents.on('will-navigate', (event) => event.preventDefault());
 	window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 	window.on('blur', () => window.hide());
@@ -37,7 +35,6 @@ export function createWindow(): BrowserWindow {
 	return window;
 }
 
-// Centre the window under the menu bar icon, without leaving the screen.
 export function showWindow(window: BrowserWindow, tray: Tray) {
 	const icon = tray.getBounds();
 	const { workArea } = screen.getDisplayMatching(icon);

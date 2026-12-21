@@ -7,7 +7,6 @@ import { findSessions } from './find';
 import { createHookState } from './hooks';
 import type { Processes } from './processes';
 
-// A temporary sessions folder. Objects are written as JSON, strings as they are.
 async function folderWith(t: TestContext, files: Record<string, unknown>) {
 	const dir = await mkdtemp(path.join(tmpdir(), 'meerkat-'));
 

@@ -11,7 +11,6 @@ const IGNORE: Handlers = { event: () => {}, permission: () => undefined, drop: (
 
 type Asked = { ask: Parameters<Handlers['permission']>[0]; reply: Parameters<Handlers['permission']>[1] };
 
-// Waits until the server has seen what was sent.
 async function until(done: () => boolean) {
 	for (let i = 0; i < 200 && !done(); i++) {
 		await new Promise((resolve) => setTimeout(resolve, 5));

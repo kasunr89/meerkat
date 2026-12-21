@@ -1,5 +1,4 @@
 {
-  // The window. Vite does the building; this only checks types.
   "compilerOptions": {
     "target": "es2023",
     "module": "esnext",

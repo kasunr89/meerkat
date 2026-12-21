@@ -8,7 +8,6 @@ import test, { type TestContext } from 'node:test';
 import { startServer } from './server';
 import type { HookEvent } from './sessions/hooks';
 
-// Tests run from dist/node/src/main/.
 const plugin = path.join(__dirname, '..', '..', '..', '..', 'plugin');
 const EVENT = { session_id: 'a', hook_event_name: 'Stop' };
 
@@ -84,7 +83,6 @@ test('every hook runs the script, and SessionEnd waits less', async () => {
 		assert.equal(hooks[event][0].hooks[0].command, `/bin/sh "\${CLAUDE_PLUGIN_ROOT}/hooks/hook.sh"${args[event] ?? ''}`);
 	}
 
-	// Longer than the app's 5 minutes and curl's 310 seconds, so those give up first.
 	assert.equal(hooks.PermissionRequest[0].hooks[0].timeout, 320);
 });
 
@@ -149,7 +147,6 @@ test('stopping the permission hook drops the request', async (t) => {
 
 	child.stdin.end(ASK);
 	await wasAsked;
-	// Only the shell is signalled, so it has to stop curl itself.
 	child.kill('SIGTERM');
 
 	await wasDropped;

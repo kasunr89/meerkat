@@ -23,7 +23,6 @@ function toStatus(value: unknown): Status {
 	return 'running';
 }
 
-// Claude Code does not document this file, so trust nothing in it.
 function toSession(text: string): SessionFile | undefined {
 	let file;
 
@@ -56,14 +55,11 @@ function toSession(text: string): SessionFile | undefined {
 	return session;
 }
 
-// Only *.json is opened: the .key files beside them are never read.
 export async function readSessionFiles(dir: string): Promise<SessionFile[]> {
-	// A missing or unreadable folder is the same as an empty one.
 	const names = await readdir(dir).catch(() => []);
 	const sessions = await Promise.all(
 		names
 			.filter((name) => name.endsWith('.json'))
-			// A file can disappear between listing and reading it.
 			.map((name) => readFile(path.join(dir, name), 'utf8').then(toSession, () => undefined)),
 	);
 

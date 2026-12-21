@@ -1,12 +1,10 @@
 import type { Session, Status } from '../../shared/types';
 
-// The only parts of a hook event that are kept.
 export interface HookEvent {
 	session_id: string;
 	hook_event_name: string;
 	tool_name?: string;
 	notification_type?: string;
-	// A fingerprint, so the input itself is not kept.
 	input_key?: string;
 }
 
@@ -49,7 +47,6 @@ export interface HookState {
 export function createHookState(): HookState {
 	const latest = new Map<string, { status: HookStatus; at: number }>();
 
-	// Undefined when the session has ended.
 	function merge(session: Session): Session | undefined {
 		const hook = latest.get(session.sessionId ?? '');
 

@@ -7,7 +7,6 @@ function session(status: Status, statusUpdatedAt?: number): Session {
 	return { pid: 1, sessionId: 'a', status, statusUpdatedAt };
 }
 
-// The status shown after these events, each one later than the last, starting at time 100.
 function statusAfter(file: Session, ...events: Array<[string, object?]>) {
 	const state = createHookState();
 

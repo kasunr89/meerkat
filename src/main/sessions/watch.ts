@@ -10,7 +10,6 @@ export function watchSessions(
 	let timer: NodeJS.Timeout | undefined;
 	let stopped = false;
 	let scanning = false;
-	// Set when a refresh arrives during a scan, which may already be out of date.
 	let again = false;
 
 	async function scan() {
@@ -30,7 +29,6 @@ export function watchSessions(
 
 		scanning = false;
 
-		// The next scan is booked only after this one ends, so they never overlap.
 		if (!stopped) {
 			timer = setTimeout(scan, again ? 0 : intervalMs);
 			again = false;

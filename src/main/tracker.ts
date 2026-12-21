@@ -49,7 +49,6 @@ export function createTracker({ now, onChange }: { now: () => number; onChange: 
 				onChange();
 			}
 		},
-		// The hook went away, usually because the user declined in Claude.
 		drop(id: string) {
 			const sessionId = sessionOf(id);
 

@@ -13,7 +13,6 @@ function byStatusThenNewest(a: Session, b: Session): number {
 	);
 }
 
-// Used when there are no session files. All we can tell is that claude is running.
 async function scanProcesses(commands: Map<number, string>, processes: Processes): Promise<Session[]> {
 	const pids = [...commands.keys()].filter((pid) => isClaude(commands.get(pid)));
 

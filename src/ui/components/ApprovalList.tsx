@@ -5,7 +5,6 @@ import { inputFields, projectName } from '../format';
 // How long the buttons stay off after a card appears or moves.
 const ARM_MS = 600;
 
-// `above` changes when the card moves, which could put its buttons under a click meant for another.
 function Card({ request, above }: { request: ApprovalRequest; above: string }) {
 	const [armed, setArmed] = useState(false);
 
@@ -45,7 +44,6 @@ export function ApprovalList() {
 	const [requests, setRequests] = useState<ApprovalRequest[]>([]);
 
 	useEffect(() => {
-		// Listen first, so a change during the first request is not missed.
 		const stopListening = window.meerkat?.onRequests(setRequests);
 
 		window.meerkat?.getRequests().then(setRequests);
@@ -53,7 +51,6 @@ export function ApprovalList() {
 		return stopListening;
 	}, []);
 
-	// Oldest first, so a new request never pushes the others down.
 	return requests.map((request, i) => (
 		<Card key={request.id} request={request} above={requests.slice(0, i).map((r) => r.id).join()} />
 	));

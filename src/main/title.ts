@@ -1,6 +1,5 @@
 import type { Session } from '../shared/types';
 
-// The text beside the menu bar icon.
 export function trayTitle(sessions: Session[]): string {
 	const count = sessions.filter((session) => session.status === 'needs-you').length;
 

@@ -32,7 +32,6 @@ export function createConnector(source: string, target: string, claude: Claude) 
 
 	return {
 		connect: async () => {
-			// Claude Code keeps using this copy, so it must not live inside the app.
 			await rm(target, { recursive: true, force: true });
 			await cp(source, target, { recursive: true });
 			await claude(['plugin', 'uninstall', PLUGIN]).catch(ignore);

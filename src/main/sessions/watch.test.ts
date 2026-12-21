@@ -3,7 +3,6 @@ import test, { type TestContext } from 'node:test';
 import type { Session } from '../../shared/types';
 import { watchSessions } from './watch';
 
-// Runs a watcher over the given results, one per scan, and collects what it reports.
 async function watch(t: TestContext, results: (Session[] | Error)[]) {
 	const reported: Session[][] = [];
 	let scans = 0;
@@ -12,7 +11,6 @@ async function watch(t: TestContext, results: (Session[] | Error)[]) {
 	const find = async () => {
 		const result = results[Math.min(scans++, results.length - 1)];
 
-		// One scan past the end, so the last result has been handled.
 		if (scans > results.length) {
 			done();
 		}
