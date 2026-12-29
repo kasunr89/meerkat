@@ -2,7 +2,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { app, ipcMain, type BrowserWindow, type Tray } from 'electron';
 import type { Connection, Decision } from '../shared/types';
-import { createConnector, findClaude, runProgram } from './connect';
+import { createConnector, findClaude, pluginSource, runProgram } from './connect';
 import { startServer } from './server';
 import { SESSIONS_DIR } from './sessions/files';
 import { findSessions } from './sessions/find';
@@ -59,7 +59,7 @@ export function startSessionList(window: BrowserWindow, tray: Tray) {
 export function handleConnection(onConnected: (connected: boolean) => void) {
 	const pluginDir = path.join(app.getPath('userData'), 'plugin');
 	const claude = findClaude(homedir(), process.env.PATH ?? '');
-	const connector = createConnector(path.join(app.getAppPath(), 'plugin'), pluginDir, async (args) => {
+	const connector = createConnector(pluginSource(app.isPackaged, process.resourcesPath, app.getAppPath()), pluginDir, async (args) => {
 		if (!claude) {
 			throw new Error(
 				`Could not find claude. Run: claude plugin marketplace add "${pluginDir}" && claude plugin install meerkat@meerkat`,

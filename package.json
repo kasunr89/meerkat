@@ -15,7 +15,9 @@
     "start": "npm run build && electron .",
     "test": "tsc && node --test 'dist/node/**/*.test.js'",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "pack": "npm run build && electron-builder --dir",
+    "dist": "npm run build && electron-builder"
   },
   "dependencies": {
     "fastify": "^5.12.10",
@@ -31,9 +33,53 @@
     "@typescript/native": "npm:typescript@^7.1.2",
     "@vitejs/plugin-react": "^6.3.1",
     "electron": "^45.8.1",
+    "electron-builder": "^26.18.0",
     "eslint": "^10.17.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.76.0",
     "vite": "^8.4.4"
+  },
+  "build": {
+    "appId": "com.meerkat.app",
+    "productName": "Meerkat",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "assets/**",
+      "package.json",
+      "!dist/node/scripts",
+      "!dist/**/*.test.js"
+    ],
+    "extraResources": [
+      {
+        "from": "plugin",
+        "to": "plugin"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "icon": "assets/icon.icns",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "extendInfo": {
+        "LSUIElement": true
+      }
+    }
   }
 }

@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, writeFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test, { type TestContext } from 'node:test';
-import { createConnector, findClaude } from './connect';
+import { createConnector, findClaude, pluginSource } from './connect';
 
 async function setUp(t: TestContext, reply: (args: string[]) => string | Error = () => '') {
 	const dir = await mkdtemp(path.join(tmpdir(), 'mk-'));
@@ -80,4 +80,9 @@ test('finds claude in a common place', () => {
 	assert.equal(findClaude('/Users/x', '/usr/bin:/bin', exists), '/opt/homebrew/bin/claude');
 	assert.equal(findClaude('/Users/x', '/somewhere:/bin', (f) => f === '/somewhere/claude'), '/somewhere/claude');
 	assert.equal(findClaude('/Users/x', '/bin', () => false), undefined);
+});
+
+test('reads the plugin from the resources folder once packaged, and from the project in development', () => {
+	assert.equal(pluginSource(true, '/Applications/Meerkat.app/Contents/Resources', '/x/app.asar'), '/Applications/Meerkat.app/Contents/Resources/plugin');
+	assert.equal(pluginSource(false, '/electron/Resources', '/code/meerkat'), '/code/meerkat/plugin');
 });

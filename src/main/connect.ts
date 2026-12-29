@@ -21,6 +21,11 @@ export function findClaude(home: string, searchPath: string, exists: (file: stri
 	return folders.map((folder) => path.join(folder, 'claude')).find((file) => exists(file));
 }
 
+// Inside the packaged app's archive the plugin could not be copied out, so it ships beside it.
+export function pluginSource(isPackaged: boolean, resourcesPath: string, appPath: string): string {
+	return path.join(isPackaged ? resourcesPath : appPath, 'plugin');
+}
+
 export async function runProgram(program: string, args: string[]): Promise<string> {
 	const { stdout } = await promisify(execFile)(program, args, { timeout: 60_000 });
 
