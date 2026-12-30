@@ -232,3 +232,8 @@ button:disabled {
 	margin: 0 0 12px;
 	color: var(--muted);
 }
+
+.panel .buttons {
+	display: flex;
+	gap: 8px;
+}

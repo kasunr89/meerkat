@@ -26,9 +26,11 @@ export function ConnectBar({ connection, onChange }: { connection: Connection; o
 	} else if (confirming) {
 		controls = (
 			<>
-				<span>Install the Meerkat plugin in Claude Code?</span>
-				<button disabled={busy} onClick={() => change(window.meerkat!.connect)}>Install</button>
-				<button disabled={busy} onClick={() => setConfirming(false)}>Cancel</button>
+				<p>Install the Meerkat plugin in Claude Code?</p>
+				<div className="buttons">
+					<button disabled={busy} onClick={() => change(window.meerkat!.connect)}>Install</button>
+					<button disabled={busy} onClick={() => setConfirming(false)}>Cancel</button>
+				</div>
 			</>
 		);
 	} else {
