@@ -1,6 +1,6 @@
 # Meerkat
 
-macOS menu bar app that shows Claude Code sessions and lets the user Allow or Deny permission requests. Design: `docs/superpowers/specs/`.
+macOS menu bar app that shows Claude Code sessions and lets the user Allow or Deny permission requests.
 
 ## Commands
 

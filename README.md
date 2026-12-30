@@ -217,7 +217,11 @@ Early. The session list, live status and approvals work, and packaging builds. S
 
 ## Support
 
-Found a bug or want a feature? [Open an issue](https://github.com/kasunr89/meerkat/issues).
+Found a bug or want a feature? [Open an issue](https://github.com/kasunr89/meerkat/issues). For security problems, follow [`SECURITY.md`](SECURITY.md) instead.
+
+## License
+
+[MIT](LICENSE)
 
 ---
 

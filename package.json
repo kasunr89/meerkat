@@ -3,6 +3,7 @@
   "productName": "Meerkat",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Keeps watch over your Claude Code sessions.",
   "main": "dist/node/src/main/main.js",
   "engines": {
