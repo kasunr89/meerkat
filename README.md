@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/kasunr89/meerkat/releases/latest"><img src="https://img.shields.io/github/v/release/kasunr89/meerkat" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/platform-macOS-lightgrey" alt="Platform: macOS">
   <img src="https://img.shields.io/badge/node-%3E%3D22.12-brightgreen" alt="Node 22.12 or later">
   <img src="https://img.shields.io/badge/Claude%20Code-plugin-orange" alt="Claude Code plugin">
@@ -85,6 +86,17 @@ flowchart LR
 ## Quick start
 
 You need macOS and [Claude Code](https://code.claude.com), so that the `claude` command exists.
+
+### Download
+
+The latest release is **[v0.1.0](https://github.com/kasunr89/meerkat/releases/latest)**. Pick the installer for your Mac:
+
+| Your Mac | Download |
+| --- | --- |
+| Apple Silicon (M1 or later) | `Meerkat-0.1.0-arm64.dmg` |
+| Intel | `Meerkat-0.1.0.dmg` |
+
+### Build it yourself
 
 ```sh
 git clone https://github.com/kasunr89/meerkat.git
